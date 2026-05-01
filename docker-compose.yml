@@ -1,4 +1,23 @@
 services:
+  nginx:
+    image: nginx:1.30-alpine3.23
+    container_name: paramcollector-nginx
+    restart: unless-stopped
+    depends_on:
+      - gateway
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
+
   clickhouse:
     image: clickhouse/clickhouse-server:26.3
     container_name: paramcollector-clickhouse
